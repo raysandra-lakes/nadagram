@@ -6,8 +6,26 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
-      body: const Center(child: Text('Fitur profile belum dibuat')),
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        title: const Text(
+          'Profile',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold
+          ),
+          )
+        ),
+      body: const 
+      Column(
+        children: [
+          const Divider(height: 1,color: Colors.grey,),
+          Center(
+            child: Text('halaman profile'),
+          )
+        ]
+      ),
     );
   }
 }

@@ -60,6 +60,7 @@ final newPost = Post(
       backgroundColor: mainColor,
       appBar: AppBar(
         backgroundColor: mainColor,
+        foregroundColor: textPrimary, 
         title: const Text('Tambah Postingan', style: TextStyle(color: textPrimary,fontWeight: FontWeight.bold)),
       ),
       body: Center(
@@ -74,7 +75,36 @@ final newPost = Post(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const SizedBox(height: 10),
+
+                  if (_imageUrlController.text.trim().isNotEmpty)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        height: 250,
+                        width: double.infinity,
+                        color: Colors.grey[200],
+                        child: Image.network(
+                          _imageUrlController.text.trim(),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const Center(
+                            child: Icon(Icons.broken_image, color: Colors.grey),
+                          ),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 20),
                   SegmentedButton<PostType>(
+                    style: SegmentedButton.styleFrom(
+                      backgroundColor: Colors.black,
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 1.5),
+
+                      selectedBackgroundColor: Colors.white,
+                      selectedForegroundColor: Colors.black ,
+
+                    ),
+                  
                   segments: const [
                     ButtonSegment(
                       value: PostType.post,
@@ -99,10 +129,20 @@ final newPost = Post(
                     decoration: InputDecoration(
                       labelText: 'Link Gambar (URL)',
                       hintText: 'https://contoh.com/gambar.jpg',
-                      fillColor: Colors.grey[800],
+                      labelStyle: const TextStyle(color: textSecondary),
+                      filled: true,
+                      fillColor: const Color.fromARGB(255, 0, 0, 0),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 1),
                       ),
+
+                      // border kondisi FOKUS (lagi diketik/di-tap)
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 2),
+                      ),
+
                     ),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return 'Wajib diisi';
@@ -114,49 +154,83 @@ final newPost = Post(
                   const SizedBox(height: 12),
 
                   // preview live
-                  if (_imageUrlController.text.trim().isNotEmpty)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        height: 250,
-                        width: double.infinity,
-                        color: Colors.grey[200],
-                        child: Image.network(
-                          _imageUrlController.text.trim(),
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Center(
-                            child: Icon(Icons.broken_image, color: Colors.grey),
-                          ),
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: 20),
+                
 
                   TextFormField(
                     controller: _titleController,
+                    style: const TextStyle(color: textPrimary),
                     decoration: InputDecoration(
                       labelText: 'Judul',
-                      fillColor: Colors.grey[800],
-                      border: OutlineInputBorder()
+                      labelStyle: const TextStyle(color: textSecondary),
+                      filled: true,
+                      fillColor: const Color.fromARGB(255, 0, 0, 0),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 1),
                       ),
+
+                      // border kondisi FOKUS (lagi diketik/di-tap)
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 2),
+                      ),
+                      ),
+                      
                     validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _descriptionController,
                     maxLines: 4,
+                    style: const TextStyle(color: textPrimary),
                     decoration: InputDecoration(
-                      labelText: 'Deskripsi', 
-                      fillColor: Colors.grey[800],
-                      border: OutlineInputBorder()),
+                      labelText: 'Deskripsi',
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      labelStyle: const TextStyle(color: textSecondary),
+                      filled: true,
+                      fillColor: const Color.fromARGB(255, 0, 0, 0), // fix: balikin ke gelap, konsisten sama field lain
+
+                      // border kondisi NORMAL (belum difokus)
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 1),
+                      ),
+
+                      // border kondisi FOKUS (lagi diketik/di-tap)
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 2),
+                      ),
+
+                      // border kondisi ERROR (validasi gagal)
+                      errorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Colors.red, width: 1),
+                      ),
+
+                      // border kondisi ERROR + lagi difokus bersamaan
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Colors.red, width: 2),
+                      ),
+                    ),
                     validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(
                     onPressed: _isSaving ? null : _savePost,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.black,
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(
+                        color: Color.fromARGB(255, 255, 255, 255),
+                        width: 1.5,
+                      ),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
                     child: _isSaving
                         ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Text('Simpan Postingan', style: TextStyle(fontWeight: FontWeight.bold,color: Colors.black)),
+                        : const Text('Simpan Postingan', style: TextStyle(fontWeight: FontWeight.bold,color: Color.fromARGB(255, 255, 255, 255))),
                   ),
                 ],
               ),

@@ -10,10 +10,12 @@ class PostProvider extends ChangeNotifier {
   String _keyword = '';
 
   // hanya post biasa, sudah kefilter search
-  List<Post> get posts => _filteredPosts.where((p) => p.type == PostType.post).toList();
+  List<Post> get posts =>
+      _filteredPosts.where((p) => p.type == PostType.post).toList();
 
   // hanya story, TIDAK ikut kefilter search (story emang ga ada search bar-nya)
-  List<Post> get stories => _allPosts.where((p) => p.type == PostType.story).toList();
+  List<Post> get stories =>
+      _allPosts.where((p) => p.type == PostType.story).toList();
 
   String get keyword => _keyword;
 
@@ -36,6 +38,7 @@ class PostProvider extends ChangeNotifier {
 
   Future<void> toggleLike(Post post) async {
     post.isLiked = !post.isLiked;
+    post.likeCount += post.isLiked ? 1 : -1;
     await _hiveService.updatePost(post);
     notifyListeners();
   }
@@ -56,9 +59,13 @@ class PostProvider extends ChangeNotifier {
       _filteredPosts = List.from(_allPosts);
     } else {
       final lower = _keyword.toLowerCase();
-      _filteredPosts = _allPosts.where((p) =>
-          p.title.toLowerCase().contains(lower) ||
-          p.description.toLowerCase().contains(lower)).toList();
+      _filteredPosts = _allPosts
+          .where(
+            (p) =>
+                p.title.toLowerCase().contains(lower) ||
+                p.description.toLowerCase().contains(lower),
+          )
+          .toList();
     }
     notifyListeners();
   }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/post_model.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/color.dart';
+
 
 class PostCard extends StatelessWidget {
   final Post post;
@@ -16,22 +18,51 @@ class PostCard extends StatelessWidget {
     this.onDelete,
   });
 
+  Future<void> _showDeleteConfirmation(BuildContext context) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hapus Post?'),
+        content: const Text('Post ini akan dihapus permanen.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      onDelete!();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
       color: const Color.fromARGB(255, 0, 0, 0),
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: const BorderSide(width: 1,color: Colors.grey)
+        ),
+      
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // batas username
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-            child: Text(post.title,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16,color: Colors.white)),
+            padding: const EdgeInsets.symmetric(horizontal: 16 ,vertical: 12),
+            
+            child: Text('username', style: TextStyle(color: Colors.white,fontWeight: FontWeight.bold)),
           ),
+          const Divider(height: 1,),
           // image generated
             SizedBox(
               width: double.infinity,
@@ -44,7 +75,13 @@ class PostCard extends StatelessWidget {
                   return Container(
                     color: Colors.grey[200],
                     alignment: Alignment.center,
-                    child: const CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                    color: Colors.blue,
+                    strokeWidth: 2, 
+                    value: progress.expectedTotalBytes != null
+                    ? progress.cumulativeBytesLoaded / progress.expectedTotalBytes!
+                    : null,
+                    ),
                   );
                 },
                 errorBuilder: (_, __, ___) => Container(
@@ -54,16 +91,20 @@ class PostCard extends StatelessWidget {
                 ),
               ),
             ),
+            const Divider(height: 1, color: Colors.grey,),
             // batas tombol like, favorite, delete
           Row(
             children: [
+              SizedBox(width: 10),
               IconButton(
+                padding: const EdgeInsets.all(8),  // <- jarak dari tepi tombol ke icon
                 icon: Icon(
                   post.isLiked ? Icons.favorite : Icons.favorite_border,
                   color: post.isLiked ? Colors.red : const Color.fromARGB(221, 255, 255, 255),
                 ),
                 onPressed: onLike,
               ),
+
               IconButton(
                 icon: Icon(
                   post.isFavorite ? Icons.bookmark : Icons.bookmark_border,
@@ -75,9 +116,32 @@ class PostCard extends StatelessWidget {
               if (onDelete != null)
                 IconButton(
                   icon: const Icon(Icons.delete_outline, color: Colors.grey),
-                  onPressed: onDelete,
-                ),
+                  onPressed: () => _showDeleteConfirmation(context),
+                ), 
+                SizedBox(width: 10)
             ],
+          ),
+          const Divider (height: 1, color: Colors.grey),
+          SizedBox(height: 1,),
+
+          Row(
+          children: [
+          Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          child: Text(
+            style: TextStyle(
+              color: Colors.white,
+            ),
+            'Liked: ${post.likeCount} | ${post.isFavorite ? 'Tersimpan' : 'Tidak Tersimpan'}\n'
+            ),
+          ),
+          ],
+          ),
+          // batas judul
+          Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: Text(post.title,
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16,color: Colors.white)),
           ),
           // batas deskripsi
           Padding(
@@ -86,7 +150,7 @@ class PostCard extends StatelessWidget {
               post.description,
               style: TextStyle(
                 color: const Color.fromARGB(255, 255, 255, 255)
-                )
+                ),
               ),
             ),
             // batas jumlah like

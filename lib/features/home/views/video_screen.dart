@@ -6,8 +6,25 @@ class VideoScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Video')),
-      body: const Center(child: Text('Fitur video belum dibuat')),
+      backgroundColor: Colors.black ,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        title: const Text(
+          'Video',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+          ),
+        ),
+      body: Column(
+        children: [
+          const Divider(height: 1, color: Colors.grey,),
+          Center(
+            child: Text('halaman video'),
+          )
+        ],
+      )
     );
   }
 }

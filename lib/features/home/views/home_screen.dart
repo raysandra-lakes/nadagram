@@ -4,6 +4,8 @@ import '../providers/post_provider.dart';
 import '../widgets/post_card.dart';
 import '../../../core/theme/color.dart';
 import '../widgets/story_list.dart';
+import 'debug_hive_screen.dart';
+import 'add_post_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -21,13 +23,17 @@ class HomeScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.add_box_outlined, color: textPrimary),
-            onPressed: () {
-              // Aksi ketika tombol add ditekan
-            },
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AddPostScreen()),
+            ),
           ),
           IconButton(
-            icon: const Icon(Icons.search, color: textPrimary),
-            onPressed: () {},
+            icon: const Icon(Icons.home_repair_service, color: textPrimary),
+            onPressed: ()  => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const DebugHiveScreen()),
+            ),
           ),
         ],
         centerTitle: false,
@@ -58,8 +64,9 @@ class HomeScreen extends StatelessWidget {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 800),
                       child: ListView.builder(
-                        shrinkWrap: false,
-                        physics: const AlwaysScrollableScrollPhysics(),
+                        physics: const BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics()
+                        ),
                         itemCount: posts.length,
                         itemBuilder: (context, index) {
                           final post = posts[index];

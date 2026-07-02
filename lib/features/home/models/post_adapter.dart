@@ -24,20 +24,32 @@ class PostAdapter extends TypeAdapter<Post> {
       type: fields.containsKey(7)
           ? PostType.values[fields[7] as int]
           : PostType.post,
+      likeCount: fields.containsKey(8) ? fields[8] as int : 0, // <- WAJIB ada containsKey ini
+
     );
   }
 
   @override
   void write(BinaryWriter writer, Post obj) {
     writer
-      ..writeByte(8) // <- naik dari 7 jadi 8
-      ..writeByte(0)..write(obj.id)
-      ..writeByte(1)..write(obj.title)
-      ..writeByte(2)..write(obj.description)
-      ..writeByte(3)..write(obj.imageUrl)
-      ..writeByte(4)..write(obj.isLiked)
-      ..writeByte(5)..write(obj.isFavorite)
-      ..writeByte(6)..write(obj.createdAt)
-      ..writeByte(7)..write(obj.type.index); // simpan sebagai angka
+      ..writeByte(9) // <- naik dari 7 jadi 8
+      ..writeByte(0)
+      ..write(obj.id)
+      ..writeByte(1)
+      ..write(obj.title)
+      ..writeByte(2)
+      ..write(obj.description)
+      ..writeByte(3)
+      ..write(obj.imageUrl)
+      ..writeByte(4)
+      ..write(obj.isLiked)
+      ..writeByte(5)
+      ..write(obj.isFavorite)
+      ..writeByte(6)
+      ..write(obj.createdAt)
+      ..writeByte(7)
+      ..write(obj.type.index) // simpan sebagai angka
+      ..writeByte(8)
+      ..write(obj.likeCount); // simpan sebagai angka
   }
 }
