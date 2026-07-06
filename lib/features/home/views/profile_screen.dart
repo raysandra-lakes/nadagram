@@ -17,14 +17,12 @@ class ProfileScreen extends StatelessWidget {
           ),
           )
         ),
-      body: const 
-      Column(
+      body: const Column(
         children: [
-          const Divider(height: 1,color: Colors.grey,),
           Center(
-            child: Text('halaman profile'),
+            
           )
-        ]
+        ],
       ),
     );
   }

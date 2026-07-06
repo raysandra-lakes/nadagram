@@ -30,7 +30,11 @@ class _MainNavigationState extends State<MainNavigation> {
     if (index == 2) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const AddPostScreen()),
+        PageRouteBuilder(
+          pageBuilder: (context, animation, secondaryAnimation) => const AddPostScreen(),
+          transitionDuration: Duration.zero,       // durasi transisi masuk = 0
+          reverseTransitionDuration: Duration.zero, // dur
+      )
       );
       return; // JANGAN ubah _currentIndex, biar tab aktif tetap yang lama
     }

@@ -64,12 +64,11 @@ class PostCard extends StatelessWidget {
           ),
           const Divider(height: 1,),
           // image generated
-            SizedBox(
-              width: double.infinity,
-              height: 400,
+            AspectRatio(
+              aspectRatio: 4 / 5,
               child: Image.network(
                 post.imageUrl,
-                fit: BoxFit.cover,
+                fit: BoxFit.contain,
                 loadingBuilder: (context, child, progress) {
                   if (progress == null) return child; // sudah selesai load
                   return Container(

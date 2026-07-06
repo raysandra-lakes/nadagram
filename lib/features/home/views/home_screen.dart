@@ -17,7 +17,7 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: mainColor,
         title: const Text(
-          'MyInsta',
+          'NadaGram',
           style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold),
         ),
         actions: [
@@ -25,14 +25,22 @@ class HomeScreen extends StatelessWidget {
             icon: const Icon(Icons.add_box_outlined, color: textPrimary),
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const AddPostScreen()),
+              PageRouteBuilder(
+                  pageBuilder: (context, animation, secondaryAnimation) => const AddPostScreen(),
+                  transitionDuration: Duration.zero,       // durasi transisi masuk = 0
+                  reverseTransitionDuration: Duration.zero, // durasi transisi keluar (pas back) = 0
+                ),
             ),
           ),
           IconButton(
             icon: const Icon(Icons.home_repair_service, color: textPrimary),
             onPressed: ()  => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const DebugHiveScreen()),
+              PageRouteBuilder(
+                pageBuilder: (context, animation, secondaryAnimation) => const DebugHiveScreen(),
+                transitionDuration: Duration.zero,       // durasi transisi masuk = 0
+                reverseTransitionDuration: Duration.zero, // durasi transisi keluar (pas back) = 0
+              ),
             ),
           ),
         ],

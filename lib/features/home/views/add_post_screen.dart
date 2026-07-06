@@ -17,10 +17,10 @@ class _AddPostScreenState extends State<AddPostScreen> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _imageUrlController = TextEditingController();
-  // tambah state baru
   PostType _selectedType = PostType.post;
 
   bool _isSaving = false;
+  bool _imageLoadFailed = false; // <- state baru buat tracking gagal render
 
   bool _isValidImageUrl(String value) {
     final uri = Uri.tryParse(value);
@@ -30,16 +30,23 @@ class _AddPostScreenState extends State<AddPostScreen> {
   Future<void> _savePost() async {
     if (!_formKey.currentState!.validate()) return;
 
+    if (_imageLoadFailed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gambar tidak bisa dimuat. Periksa kembali URL-nya.')),
+      );
+      return;
+    }
+
     setState(() => _isSaving = true);
 
-final newPost = Post(
-  id: const Uuid().v4(),
-  title: _titleController.text.trim(),
-  description: _descriptionController.text.trim(),
-  imageUrl: _imageUrlController.text.trim(),
-  createdAt: DateTime.now(),
-  type: _selectedType, // <- ini yang bikin cuma 1 type ke-upload
-);
+    final newPost = Post(
+      id: const Uuid().v4(),
+      title: _titleController.text.trim(),
+      description: _descriptionController.text.trim(),
+      imageUrl: _imageUrlController.text.trim(),
+      createdAt: DateTime.now(),
+      type: _selectedType,
+    );
 
     await context.read<PostProvider>().addPost(newPost);
 
@@ -60,24 +67,22 @@ final newPost = Post(
       backgroundColor: mainColor,
       appBar: AppBar(
         backgroundColor: mainColor,
-        foregroundColor: textPrimary, 
-        title: const Text('Tambah Postingan', style: TextStyle(color: textPrimary,fontWeight: FontWeight.bold)),
+        foregroundColor: textPrimary,
+        title: const Text('Tambah Postingan', style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold)),
       ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 800),
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            
             child: Form(
               key: _formKey,
-              
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: 10),
 
-                  if (_imageUrlController.text.trim().isNotEmpty)
+                  if (_imageUrlController.text.trim().isNotEmpty) ...[
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
@@ -87,42 +92,69 @@ final newPost = Post(
                         child: Image.network(
                           _imageUrlController.text.trim(),
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Center(
-                            child: Icon(Icons.broken_image, color: Colors.grey),
-                          ),
+                          errorBuilder: (context, error, stackTrace) {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (mounted && !_imageLoadFailed) {
+                                setState(() => _imageLoadFailed = true);
+                              }
+                            });
+                            return Container(
+                              color: Colors.red[50],
+                              alignment: Alignment.center,
+                              child: const Icon(Icons.broken_image, color: Colors.red, size: 40),
+                            );
+                          },
                         ),
                       ),
                     ),
+
+                    // pesan peringatan eksplisit
+                    if (_imageLoadFailed)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 18),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Gambar tidak bisa dirender. Pastikan URL benar dan bisa diakses.',
+                                style: TextStyle(color: Colors.red[300], fontSize: 13),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
                   const SizedBox(height: 20),
+
                   SegmentedButton<PostType>(
                     style: SegmentedButton.styleFrom(
                       backgroundColor: Colors.black,
                       foregroundColor: Colors.white,
                       side: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 1.5),
-
                       selectedBackgroundColor: Colors.white,
-                      selectedForegroundColor: Colors.black ,
+                      selectedForegroundColor: Colors.black,
+                    ),
+                    segments: const [
+                      ButtonSegment(
+                        value: PostType.post,
+                        label: Text('Post'),
+                        icon: Icon(Icons.grid_on),
+                      ),
+                      ButtonSegment(
+                        value: PostType.story,
+                        label: Text('Story'),
+                        icon: Icon(Icons.auto_awesome_motion),
+                      ),
+                    ],
+                    selected: {_selectedType},
+                    onSelectionChanged: (newSelection) {
+                      setState(() => _selectedType = newSelection.first);
+                    },
+                  ),
+                  const SizedBox(height: 20),
 
-                    ),
-                  
-                  segments: const [
-                    ButtonSegment(
-                      value: PostType.post,
-                      label: Text('Post'),
-                      icon: Icon(Icons.grid_on),
-                    ),
-                    ButtonSegment(
-                      value: PostType.story,
-                      label: Text('Story'),
-                      icon: Icon(Icons.auto_awesome_motion),
-                    ),
-                  ],
-                  selected: {_selectedType},
-                  onSelectionChanged: (newSelection) {
-                    setState(() => _selectedType = newSelection.first);
-                  },
-                ),
-                const SizedBox(height: 20),
                   TextFormField(
                     controller: _imageUrlController,
                     style: const TextStyle(color: textPrimary),
@@ -136,25 +168,23 @@ final newPost = Post(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 1),
                       ),
-
-                      // border kondisi FOKUS (lagi diketik/di-tap)
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 2),
                       ),
-
                     ),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return 'Wajib diisi';
                       if (!_isValidImageUrl(v.trim())) return 'URL tidak valid';
                       return null;
                     },
-                    onChanged: (_) => setState(() {}), // trigger preview refresh
+                    onChanged: (_) {
+                      setState(() {
+                        _imageLoadFailed = false; // reset tiap kali URL diganti
+                      });
+                    },
                   ),
                   const SizedBox(height: 12),
-
-                  // preview live
-                
 
                   TextFormField(
                     controller: _titleController,
@@ -168,17 +198,15 @@ final newPost = Post(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 1),
                       ),
-
-                      // border kondisi FOKUS (lagi diketik/di-tap)
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 2),
                       ),
-                      ),
-                      
+                    ),
                     validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
                   ),
                   const SizedBox(height: 16),
+
                   TextFormField(
                     controller: _descriptionController,
                     maxLines: 4,
@@ -188,27 +216,19 @@ final newPost = Post(
                       floatingLabelBehavior: FloatingLabelBehavior.always,
                       labelStyle: const TextStyle(color: textSecondary),
                       filled: true,
-                      fillColor: const Color.fromARGB(255, 0, 0, 0), // fix: balikin ke gelap, konsisten sama field lain
-
-                      // border kondisi NORMAL (belum difokus)
+                      fillColor: const Color.fromARGB(255, 0, 0, 0),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 1),
                       ),
-
-                      // border kondisi FOKUS (lagi diketik/di-tap)
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 2),
                       ),
-
-                      // border kondisi ERROR (validasi gagal)
                       errorBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(color: Colors.red, width: 1),
                       ),
-
-                      // border kondisi ERROR + lagi difokus bersamaan
                       focusedErrorBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(color: Colors.red, width: 2),
@@ -217,6 +237,7 @@ final newPost = Post(
                     validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
                   ),
                   const SizedBox(height: 24),
+
                   ElevatedButton(
                     onPressed: _isSaving ? null : _savePost,
                     style: ElevatedButton.styleFrom(
@@ -230,7 +251,7 @@ final newPost = Post(
                     ),
                     child: _isSaving
                         ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Text('Simpan Postingan', style: TextStyle(fontWeight: FontWeight.bold,color: Color.fromARGB(255, 255, 255, 255))),
+                        : const Text('Simpan Postingan', style: TextStyle(fontWeight: FontWeight.bold, color: Color.fromARGB(255, 255, 255, 255))),
                   ),
                 ],
               ),
