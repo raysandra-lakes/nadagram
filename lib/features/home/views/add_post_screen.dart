@@ -24,31 +24,37 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
   bool _isValidImageUrl(String value) {
     final uri = Uri.tryParse(value);
-    return uri != null && uri.hasAbsolutePath && (uri.isScheme('HTTP') || uri.isScheme('HTTPS'));
+    return uri != null &&
+        uri.hasAbsolutePath &&
+        (uri.isScheme('HTTP') || uri.isScheme('HTTPS'));
   }
 
   Future<void> _savePost() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_formKey.currentState?.validate() != true) return;
 
     if (_imageLoadFailed) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gambar tidak bisa dimuat. Periksa kembali URL-nya.')),
+        const SnackBar(
+          content: Text('Gambar tidak bisa dimuat. Periksa kembali URL-nya.'),
+        ),
       );
       return;
     }
 
     setState(() => _isSaving = true);
 
-    final newPost = Post(
-      id: const Uuid().v4(),
-      title: _titleController.text.trim(),
-      description: _descriptionController.text.trim(),
-      imageUrl: _imageUrlController.text.trim(),
-      createdAt: DateTime.now(),
-      type: _selectedType,
-    );
+    // for (int i = 0; i < 1000; i++) {
+      final newPost = Post(
+        id: const Uuid().v4(),
+        title: _titleController.text.trim(),
+        description: _descriptionController.text.trim(),
+        imageUrl: _imageUrlController.text.trim(),
+        createdAt: DateTime.now(),
+        type: _selectedType,
+      );
 
-    await context.read<PostProvider>().addPost(newPost);
+      await context.read<PostProvider>().addPost(newPost);
+    // }
 
     if (mounted) Navigator.pop(context);
   }
@@ -68,7 +74,10 @@ class _AddPostScreenState extends State<AddPostScreen> {
       appBar: AppBar(
         backgroundColor: mainColor,
         foregroundColor: textPrimary,
-        title: const Text('Tambah Postingan', style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Tambah Postingan',
+          style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold),
+        ),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -101,7 +110,11 @@ class _AddPostScreenState extends State<AddPostScreen> {
                             return Container(
                               color: Colors.red[50],
                               alignment: Alignment.center,
-                              child: const Icon(Icons.broken_image, color: Colors.red, size: 40),
+                              child: const Icon(
+                                Icons.broken_image,
+                                color: Colors.red,
+                                size: 40,
+                              ),
                             );
                           },
                         ),
@@ -114,12 +127,19 @@ class _AddPostScreenState extends State<AddPostScreen> {
                         padding: const EdgeInsets.only(top: 8),
                         child: Row(
                           children: [
-                            const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 18),
+                            const Icon(
+                              Icons.warning_amber_rounded,
+                              color: Colors.red,
+                              size: 18,
+                            ),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
                                 'Gambar tidak bisa dirender. Pastikan URL benar dan bisa diakses.',
-                                style: TextStyle(color: Colors.red[300], fontSize: 13),
+                                style: TextStyle(
+                                  color: Colors.red[300],
+                                  fontSize: 13,
+                                ),
                               ),
                             ),
                           ],
@@ -132,7 +152,10 @@ class _AddPostScreenState extends State<AddPostScreen> {
                     style: SegmentedButton.styleFrom(
                       backgroundColor: Colors.black,
                       foregroundColor: Colors.white,
-                      side: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 1.5),
+                      side: const BorderSide(
+                        color: Color.fromARGB(255, 255, 255, 255),
+                        width: 1.5,
+                      ),
                       selectedBackgroundColor: Colors.white,
                       selectedForegroundColor: Colors.black,
                     ),
@@ -166,11 +189,17 @@ class _AddPostScreenState extends State<AddPostScreen> {
                       fillColor: const Color.fromARGB(255, 0, 0, 0),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 1),
+                        borderSide: const BorderSide(
+                          color: Color.fromARGB(255, 255, 255, 255),
+                          width: 1,
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 2),
+                        borderSide: const BorderSide(
+                          color: Color.fromARGB(255, 255, 255, 255),
+                          width: 2,
+                        ),
                       ),
                     ),
                     validator: (v) {
@@ -196,14 +225,21 @@ class _AddPostScreenState extends State<AddPostScreen> {
                       fillColor: const Color.fromARGB(255, 0, 0, 0),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 1),
+                        borderSide: const BorderSide(
+                          color: Color.fromARGB(255, 255, 255, 255),
+                          width: 1,
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 2),
+                        borderSide: const BorderSide(
+                          color: Color.fromARGB(255, 255, 255, 255),
+                          width: 2,
+                        ),
                       ),
                     ),
-                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
                   ),
                   const SizedBox(height: 16),
 
@@ -219,22 +255,35 @@ class _AddPostScreenState extends State<AddPostScreen> {
                       fillColor: const Color.fromARGB(255, 0, 0, 0),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 1),
+                        borderSide: const BorderSide(
+                          color: Color.fromARGB(255, 255, 255, 255),
+                          width: 1,
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color.fromARGB(255, 255, 255, 255), width: 2),
+                        borderSide: const BorderSide(
+                          color: Color.fromARGB(255, 255, 255, 255),
+                          width: 2,
+                        ),
                       ),
                       errorBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Colors.red, width: 1),
+                        borderSide: const BorderSide(
+                          color: Colors.red,
+                          width: 1,
+                        ),
                       ),
                       focusedErrorBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Colors.red, width: 2),
+                        borderSide: const BorderSide(
+                          color: Colors.red,
+                          width: 2,
+                        ),
                       ),
                     ),
-                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
                   ),
                   const SizedBox(height: 24),
 
@@ -247,11 +296,23 @@ class _AddPostScreenState extends State<AddPostScreen> {
                         color: Color.fromARGB(255, 255, 255, 255),
                         width: 1.5,
                       ),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                     child: _isSaving
-                        ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Text('Simpan Postingan', style: TextStyle(fontWeight: FontWeight.bold, color: Color.fromARGB(255, 255, 255, 255))),
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text(
+                            'Simpan Postingan',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color.fromARGB(255, 255, 255, 255),
+                            ),
+                          ),
                   ),
                 ],
               ),

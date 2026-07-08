@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/post_model.dart';
 import '../providers/post_provider.dart';
+import 'update_post_screen.dart';
 
 class StoryViewerScreen extends StatefulWidget {
   final List<Post> posts;
   final int initialIndex;
+// tambahkan parameter opsional untuk EditPostScreen
 
   const StoryViewerScreen({
     super.key,
     required this.posts,
     required this.initialIndex,
+ // inisialisasi parameter opsional
   });
 
   @override
@@ -34,6 +37,17 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> {
   void dispose() {
     _pageController.dispose();
     super.dispose();
+  }
+  Future<void> _editStory(Post post) async { // navigasi ke EditPostScreen
+    await Navigator.push<Post>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditPostScreen(post: post),
+      ),
+    );
+
+
+    if (mounted) setState(() {});
   }
 
   Future<void> _deleteStory(Post post) async {
@@ -96,12 +110,25 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> {
                       Expanded(
                         child: Text(
                           post.title,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline, color: Colors.white),
-                        onPressed: () => _deleteStory(post), // <- tombol delete
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          color: Colors.white,
+                        ),
+                        onPressed: () => _deleteStory(post) // <- tombol delete
+                      ),
+                      IconButton(
+                        icon: const Icon(
+                          Icons.edit,
+                          color: Colors.white,
+                        ),
+                        onPressed: () => _editStory(post), // <- tombol edit
                       ),
                       IconButton(
                         icon: const Icon(Icons.close, color: Colors.white),
@@ -115,7 +142,11 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> {
                     post.imageUrl,
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => const Center(
-                      child: Icon(Icons.broken_image, color: Colors.white54, size: 48),
+                      child: Icon(
+                        Icons.broken_image,
+                        color: Colors.white54,
+                        size: 48,
+                      ),
                     ),
                   ),
                 ),

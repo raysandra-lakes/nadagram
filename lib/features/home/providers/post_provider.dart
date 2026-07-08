@@ -48,6 +48,10 @@ class PostProvider extends ChangeNotifier {
     await _hiveService.updatePost(post);
     notifyListeners();
   }
+  Future<void> updatePost(Post post) async {
+  await _hiveService.updatePost(post); // simpan perubahan ke Hive
+  _applyFilter(); // refresh tampilan (siapa tau judul yang diubah kena filter search)
+}
 
   void search(String value) {
     _keyword = value;

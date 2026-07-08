@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../features/home/views/home_screen.dart';
-import '../../features/home/views/search_screen.dart';
 import '../../features/home/views/add_post_screen.dart';
-import '../../features/home/views/video_screen.dart';
-import '../../features/home/views/profile_screen.dart';
 import '../theme/color.dart';
 
 class MainNavigation extends StatefulWidget {
@@ -20,14 +17,11 @@ class _MainNavigationState extends State<MainNavigation> {
   // Cuma 4 halaman beneran yang jadi tab (Add Post bukan tab konten)
   final List<Widget> _pages = const [
     HomeScreen(),
-    SearchScreen(),
-    VideoScreen(),
-    ProfileScreen(),
   ];
 
   void _onTap(int index) {
     // index 2 di posisi tombol Bottom Nav = tombol Add Post (posisi tengah)
-    if (index == 2) {
+    if (index == 1) {
       Navigator.push(
         context,
         PageRouteBuilder(
@@ -52,8 +46,18 @@ class _MainNavigationState extends State<MainNavigation> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: mainColor,
-      body: IndexedStack(index: _currentIndex, children: _pages),
-      bottomNavigationBar: BottomNavigationBar(
+      body: IndexedStack(
+        index: _currentIndex,
+        children: _pages,
+
+        ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: Colors.white, width: 1), // <- garis pemisah
+          ),
+        ),
+        child: BottomNavigationBar(
         backgroundColor: mainColor,
         currentIndex: _selectedNavIndex,
         onTap: _onTap,
@@ -64,20 +68,12 @@ class _MainNavigationState extends State<MainNavigation> {
         showSelectedLabels: true,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home_outlined,color: Colors.white), label: ''),
-          BottomNavigationBarItem(icon: Icon(Icons.search,color: Colors.white), label: ''),
           BottomNavigationBarItem(
             icon: Icon(Icons.add_box_outlined, size: 30,color: Colors.white),
             label: '',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.play_circle_outline,color: Colors.white),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline,color: Colors.white),
-            label: '',
-          ),
         ],
+      ),
       ),
     );
   }

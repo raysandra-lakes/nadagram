@@ -3,12 +3,12 @@ import '../models/post_model.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/color.dart';
 
-
 class PostCard extends StatelessWidget {
   final Post post;
   final VoidCallback onLike;
   final VoidCallback onFavorite;
   final VoidCallback? onDelete;
+  final VoidCallback? onEdit; // tambahkan callback untuk update
 
   const PostCard({
     super.key,
@@ -16,6 +16,7 @@ class PostCard extends StatelessWidget {
     required this.onLike,
     required this.onFavorite,
     this.onDelete,
+    this.onEdit,
   });
 
   Future<void> _showDeleteConfirmation(BuildContext context) async {
@@ -49,57 +50,68 @@ class PostCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        side: const BorderSide(width: 1,color: Colors.grey)
-        ),
-      
+        side: const BorderSide(width: 1, color: Colors.grey),
+      ),
+
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // batas username
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16 ,vertical: 12),
-            
-            child: Text('username', style: TextStyle(color: Colors.white,fontWeight: FontWeight.bold)),
-          ),
-          const Divider(height: 1,),
-          // image generated
-            AspectRatio(
-              aspectRatio: 4 / 5,
-              child: Image.network(
-                post.imageUrl,
-                fit: BoxFit.contain,
-                loadingBuilder: (context, child, progress) {
-                  if (progress == null) return child; // sudah selesai load
-                  return Container(
-                    color: Colors.grey[200],
-                    alignment: Alignment.center,
-                    child: CircularProgressIndicator(
-                    color: Colors.blue,
-                    strokeWidth: 2, 
-                    value: progress.expectedTotalBytes != null
-                    ? progress.cumulativeBytesLoaded / progress.expectedTotalBytes!
-                    : null,
-                    ),
-                  );
-                },
-                errorBuilder: (_, __, ___) => Container(
-                  color: Colors.grey[300],
-                  alignment: Alignment.center,
-                  child: const Icon(Icons.broken_image, color: Colors.grey),
-                ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+
+            child: Text(
+              'username',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
               ),
             ),
-            const Divider(height: 1, color: Colors.grey,),
-            // batas tombol like, favorite, delete
+          ),
+          const Divider(height: 1),
+          // image generated
+          AspectRatio(
+            aspectRatio: 1 / 1, // rasio aspek 1:1
+            child: Image.network(
+              post.imageUrl,
+              fit: BoxFit.contain,
+              loadingBuilder: (context, child, progress) {
+                if (progress == null) return child; // sudah selesai load
+                return Container(
+                  color: Colors.grey[200],
+                  alignment: Alignment.center,
+                  child: CircularProgressIndicator(
+                    color: Colors.blue,
+                    strokeWidth: 2,
+                    value: progress.expectedTotalBytes != null
+                        ? progress.cumulativeBytesLoaded /
+                              progress.expectedTotalBytes!
+                        : null,
+                  ),
+                );
+              },
+              errorBuilder: (_, __, ___) => Container(
+                color: Colors.grey[300],
+                alignment: Alignment.center,
+                child: const Icon(Icons.broken_image, color: Colors.grey),
+              ),
+            ),
+          ),
+          const Divider(height: 1, color: Colors.grey),
+          // batas tombol like, favorite, delete
           Row(
             children: [
               SizedBox(width: 10),
               IconButton(
-                padding: const EdgeInsets.all(8),  // <- jarak dari tepi tombol ke icon
+                padding: const EdgeInsets.all(
+                  8,
+                ), // <- jarak dari tepi tombol ke icon
                 icon: Icon(
                   post.isLiked ? Icons.favorite : Icons.favorite_border,
-                  color: post.isLiked ? Colors.red : const Color.fromARGB(221, 255, 255, 255),
+                  color: post.isLiked
+                      ? Colors.red
+                      : const Color.fromARGB(221, 255, 255, 255),
                 ),
                 onPressed: onLike,
               ),
@@ -107,7 +119,9 @@ class PostCard extends StatelessWidget {
               IconButton(
                 icon: Icon(
                   post.isFavorite ? Icons.bookmark : Icons.bookmark_border,
-                  color: post.isFavorite ? const Color.fromARGB(255, 255, 255, 255) : const Color.fromARGB(255, 255, 255, 255),
+                  color: post.isFavorite
+                      ? const Color.fromARGB(255, 255, 255, 255)
+                      : const Color.fromARGB(255, 255, 255, 255),
                 ),
                 onPressed: onFavorite,
               ),
@@ -116,43 +130,50 @@ class PostCard extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.delete_outline, color: Colors.grey),
                   onPressed: () => _showDeleteConfirmation(context),
-                ), 
-                SizedBox(width: 10)
+                ),
+              if (onEdit != null)
+                IconButton(
+                  icon: const Icon(Icons.edit, color: Colors.grey),
+                  onPressed: () => onEdit!(),
+                ),
+              SizedBox(width: 10),
             ],
           ),
-          const Divider (height: 1, color: Colors.grey),
-          SizedBox(height: 1,),
+          const Divider(height: 1, color: Colors.grey),
+          SizedBox(height: 1),
 
           Row(
-          children: [
-          Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          child: Text(
-            style: TextStyle(
-              color: Colors.white,
-            ),
-            'Liked: ${post.likeCount} | ${post.isFavorite ? 'Tersimpan' : 'Tidak Tersimpan'}\n'
-            ),
-          ),
-          ],
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                child: Text(
+                  style: TextStyle(color: Colors.white),
+                  'Liked: ${post.likeCount} | ${post.isFavorite ? 'Tersimpan' : 'Tidak Tersimpan'}\n',
+                ),
+              ),
+            ],
           ),
           // batas judul
           Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            child: Text(post.title,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16,color: Colors.white)),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: Text(
+              post.title,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+                color: Colors.white,
+              ),
+            ),
           ),
           // batas deskripsi
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             child: Text(
               post.description,
-              style: TextStyle(
-                color: const Color.fromARGB(255, 255, 255, 255)
-                ),
-              ),
+              style: TextStyle(color: const Color.fromARGB(255, 255, 255, 255)),
             ),
-            // batas jumlah like
+          ),
+          // batas jumlah like
         ],
       ),
     );

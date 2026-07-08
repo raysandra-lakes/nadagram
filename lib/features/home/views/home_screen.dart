@@ -4,11 +4,37 @@ import '../providers/post_provider.dart';
 import '../widgets/post_card.dart';
 import '../../../core/theme/color.dart';
 import '../widgets/story_list.dart';
-import 'debug_hive_screen.dart';
 import 'add_post_screen.dart';
+import 'update_post_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool _isSearching = false;
+  final TextEditingController _searchController = TextEditingController();
+
+  void _toggleSearch() {
+    setState(() {
+      _isSearching = !_isSearching; 
+      // !_isSearching = true -> masuk mode search
+      if (!_isSearching) {
+        // pas ditutup, bersihin keyword biar list balik nampilin semua post
+        _searchController.clear();
+        context.read<PostProvider>().search('');
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,76 +42,87 @@ class HomeScreen extends StatelessWidget {
       backgroundColor: mainColor,
       appBar: AppBar(
         backgroundColor: mainColor,
-        title: const Text(
-          'NadaGram',
-          style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add_box_outlined, color: textPrimary),
-            onPressed: () => Navigator.push(
-              context,
-              PageRouteBuilder(
-                  pageBuilder: (context, animation, secondaryAnimation) => const AddPostScreen(),
-                  transitionDuration: Duration.zero,       // durasi transisi masuk = 0
-                  reverseTransitionDuration: Duration.zero, // durasi transisi keluar (pas back) = 0
+        title: _isSearching
+            ? TextField(
+                controller: _searchController,
+                autofocus: true,
+                style: const TextStyle(color: textPrimary),
+                onChanged: (v) => context.read<PostProvider>().search(v),
+                decoration: InputDecoration(
+                  hintText: 'Cari postingan...',
+                  hintStyle: TextStyle(color: textSecondary),
+                  filled: true,
+                  fillColor: const Color.fromARGB(255, 40, 40, 40),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.home_repair_service, color: textPrimary),
-            onPressed: ()  => Navigator.push(
-              context,
-              PageRouteBuilder(
-                pageBuilder: (context, animation, secondaryAnimation) => const DebugHiveScreen(),
-                transitionDuration: Duration.zero,       // durasi transisi masuk = 0
-                reverseTransitionDuration: Duration.zero, // durasi transisi keluar (pas back) = 0
+              )
+            : const Text(
+                'NadaGram',
+                style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold),
+              ),
+        actions: [
+          if (!_isSearching)
+            IconButton(
+              icon: const Icon(Icons.add_box_outlined, color: textPrimary),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AddPostScreen()),
               ),
             ),
+          IconButton(
+            icon: Icon(_isSearching ? Icons.close : Icons.search, color: textPrimary),
+            onPressed: _toggleSearch,
+            // mengubah serach manjadi kondisi true/false, kalau true muncul textfield, kalau false muncul title
           ),
+          Divider(color: const Color.fromARGB(255, 255, 255, 255), height: 20,),
         ],
         centerTitle: false,
       ),
       body: Column(
         children: [
-          // Row story — pakai StoryList yang reuse data Post asli
-          const StoryList(),
-          const Divider(height: 1, color: Colors.grey),
-
+          if (!_isSearching) ...[
+            const StoryList(),
+            const Divider(height: 1, color: Colors.grey),
+          ],
           Expanded(
             child: Consumer<PostProvider>(
               builder: (context, postProvider, _) {
                 final posts = postProvider.posts;
 
                 if (posts.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Text(
-                      'Belum ada postingan.',
-                      style: TextStyle(color: Colors.white),
+                      _isSearching ? 'Tidak ada hasil.' : 'Belum ada postingan.',
+                      style: const TextStyle(color: Colors.white),
                     ),
                   );
                 }
 
-                return Container(
-                  color: mainColor,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 800),
-                      child: ListView.builder(
-                        physics: const BouncingScrollPhysics(
-                          parent: AlwaysScrollableScrollPhysics()
-                        ),
-                        itemCount: posts.length,
-                        itemBuilder: (context, index) {
-                          final post = posts[index];
-                          return PostCard(
-                            post: post,
-                            onLike: () => postProvider.toggleLike(post),
-                            onFavorite: () => postProvider.toggleFavorite(post),
-                            onDelete: () => postProvider.deletePost(post.id),
-                          );
-                        },
-                      ),
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 800),
+                    child: ListView.builder(
+                      shrinkWrap: false,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      itemCount: posts.length,
+                      itemBuilder: (context, index) {
+                        final post = posts[index];
+                        return PostCard(
+                          post: post,
+                          onLike: () => postProvider.toggleLike(post),
+                          onFavorite: () => postProvider.toggleFavorite(post),
+                          onDelete: () => postProvider.deletePost(post.id),
+                          onEdit: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => EditPostScreen(post: post),
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 );
