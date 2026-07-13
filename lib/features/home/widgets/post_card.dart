@@ -19,7 +19,10 @@ class PostCard extends StatelessWidget {
     this.onEdit,
   });
 
+  // menghimpun fungsi popup untuk delete data / postingan
   Future<void> _showDeleteConfirmation(BuildContext context) async {
+    // memberitahu bahwa variable confirm itu harus menunggu aksi user untuk melanjutkan alur code menggunakan await
+    // dengan menggunakan boolean user akan di beri 2 pilihan yang akan mengubah value dari confirm (true/false)
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -38,6 +41,7 @@ class PostCard extends StatelessWidget {
       ),
     );
 
+// JIKA VALUE CONNFIM adalah true maka jalankan proses delete
     if (confirm == true) {
       onDelete!();
     }
@@ -76,6 +80,7 @@ class PostCard extends StatelessWidget {
             child: Image.network(
               post.imageUrl,
               fit: BoxFit.contain,
+              // untuk mengatur loading screen 
               loadingBuilder: (context, child, progress) {
                 if (progress == null) return child; // sudah selesai load
                 return Container(
@@ -91,11 +96,6 @@ class PostCard extends StatelessWidget {
                   ),
                 );
               },
-              errorBuilder: (_, __, ___) => Container(
-                color: Colors.grey[300],
-                alignment: Alignment.center,
-                child: const Icon(Icons.broken_image, color: Colors.grey),
-              ),
             ),
           ),
           const Divider(height: 1, color: Colors.grey),
@@ -126,6 +126,7 @@ class PostCard extends StatelessWidget {
                 onPressed: onFavorite,
               ),
               const Spacer(),
+              // ingin adalah indikator true / false yang mana onDelete ini tidak booleh null jadi tombol itu beradi di kondisi true / false jika di pencet akan mengarahkan ke halaman masing masing yang di tuju
               if (onDelete != null)
                 IconButton(
                   icon: const Icon(Icons.delete_outline, color: Colors.grey),

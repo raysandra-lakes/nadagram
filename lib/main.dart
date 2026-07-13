@@ -1,35 +1,42 @@
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
-import 'package:myinsta/core/theme/color.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:provider/provider.dart';
 
+import 'package:myinsta/core/theme/color.dart';
 import 'features/home/models/post_model.dart';
-import 'features/home/models/post_adapter.dart';
 import 'features/home/providers/post_provider.dart';
 import 'core/view/main_navigation.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Kunci orientasi HANYA portrait
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
 
+  // Setup Hive CE
   await Hive.initFlutter();
   Hive.registerAdapter(PostAdapter());
+  Hive.registerAdapter(PostTypeAdapter()); 
   await Hive.openBox<Post>('posts');
-  final box = Hive.box<Post>('posts');
-  for (var post in box.values) {
-    print(
-      'ID: ${post.id} | Title: ${post.title} | Type: ${post.type} | Liked: ${post.isLiked}',
-    );
+
+  // Debug: cetak isi box HANYA saat mode debug, tidak ikut ke production
+  if (kDebugMode) {
+    final box = Hive.box<Post>('posts');
+    for (var post in box.values) {
+      debugPrint(
+        'ID: ${post.id} | Title: ${post.title} | Type: ${post.type} | Liked: ${post.isLiked}',
+      );
+    }
   }
+
   runApp(const MyApp());
 }
 
-// main.dart
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -45,18 +52,17 @@ class MyApp extends StatelessWidget {
         theme: ThemeData(useMaterial3: true),
         home: const MainNavigation(),
 
-        // >>> TAMBAHAN BARU <
+        // Bungkus SELURUH halaman: batasi lebar maksimal 800px + border kiri-kanan
         builder: (context, child) {
           return Container(
-            color: const Color.fromARGB(255, 0, 0, 0),
-            // biar nggak ada flash putih pas pindah halaman
+            color: mainColor, // biar nggak ada flash putih pas pindah halaman
             child: Center(
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 800),
                 decoration: BoxDecoration(
                   border: Border(
-                    left: BorderSide(color: const Color.fromARGB(255, 255, 255, 255), width: 1),
-                    right: BorderSide(color: const Color.fromARGB(255, 255, 255, 255), width: 1),
+                    left: BorderSide(color: textPrimary, width: 1),
+                    right: BorderSide(color: textPrimary, width: 1),
                   ),
                 ),
                 child: child, // "child" ini isinya SELURUH halaman (Scaffold + isinya)

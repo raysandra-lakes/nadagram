@@ -17,6 +17,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _imageUrlController = TextEditingController();
+  // tampilan default dari _selectedType yaitu tampilan post
   PostType _selectedType = PostType.post;
 
   bool _isSaving = false;
@@ -30,20 +31,21 @@ class _AddPostScreenState extends State<AddPostScreen> {
   }
 
   Future<void> _savePost() async {
+    // di gunakan sebagai validator untuk form, jika form terisi dengan benar alia true maka lanjutkan jika tidak maka return / kembalikan. karena menggunakan ? (safe navigation operator) maka current state bisa null, agar terhindar dari crash
     if (_formKey.currentState?.validate() != true) return;
-
     if (_imageLoadFailed) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Gambar tidak bisa dimuat. Periksa kembali URL-nya.'),
-        ),
-      );
-      return;
-    }
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Gambar tidak bisa dimuat. Periksa kembali URL-nya.')),
+        );
+        return;
+}
 
+    // ini berfungsi untuk setstate _isSaving menjadi true agar
     setState(() => _isSaving = true);
 
     // for (int i = 0; i < 1000; i++) {
+      // di gunakan untuk sebagai blueprint yang nanti nya di render menjadi object
+      // jika ada data baru fungsi ini akan membangun postingan sesuai data baru yang di buat
       final newPost = Post(
         id: const Uuid().v4(),
         title: _titleController.text.trim(),
@@ -53,12 +55,15 @@ class _AddPostScreenState extends State<AddPostScreen> {
         type: _selectedType,
       );
 
+      // menunggu user / sistem menyelesaikan proses, dan mengirim data yang baru di buat ke provider
       await context.read<PostProvider>().addPost(newPost);
-    // }
 
-    if (mounted) Navigator.pop(context);
-  }
+      // akan terjadi jika seluruh proses selasai dan akan menavigasi user ke halaman sebelum nya
+      if (mounted) Navigator.pop(context);
+    }
+  // }
 
+  // di gunakan untuk menghapus objeck dan source saat pindah halaman
   @override
   void dispose() {
     _titleController.dispose();
@@ -91,6 +96,8 @@ class _AddPostScreenState extends State<AddPostScreen> {
                 children: [
                   const SizedBox(height: 10),
 
+                  // jika textediting tidak kosong / terisi maka akan memunnculkan tampilan / container preview gambar
+                  // alur nya dalah jika persyaratan terpenuhi sistem akan mengeluarkan list yang ada di dalam if menjadi list dalam children di atas. karena tidak boleh ada list di dalam list
                   if (_imageUrlController.text.trim().isNotEmpty) ...[
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
@@ -100,6 +107,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                         color: Colors.grey[200],
                         child: Image.network(
                           _imageUrlController.text.trim(),
+                          // preview gambar yang di generate dari link
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
                             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -107,6 +115,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                                 setState(() => _imageLoadFailed = true);
                               }
                             });
+                            // return yang terjadi pada box image preview ketika gagal image load 
                             return Container(
                               color: Colors.red[50],
                               alignment: Alignment.center,
@@ -121,7 +130,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                       ),
                     ),
 
-                    // pesan peringatan eksplisit
+                    // pesan peringatan eksplisit di bawah image preview box
                     if (_imageLoadFailed)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
@@ -146,6 +155,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                         ),
                       ),
                   ],
+
                   const SizedBox(height: 20),
 
                   SegmentedButton<PostType>(
@@ -202,9 +212,14 @@ class _AddPostScreenState extends State<AddPostScreen> {
                         ),
                       ),
                     ),
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Wajib diisi';
-                      if (!_isValidImageUrl(v.trim())) return 'URL tidak valid';
+                    validator: (imgUrl) {
+                      // jika form nilai nya null atau kosong maka akan mengembalika teks ini saat di submit
+                      if (imgUrl == null || imgUrl.trim().isEmpty)
+                        return 'Wajib diisi';
+                      // jika ada isi namun value nya tidak valid maka akan mengembalikan teks ini saat di submit
+                      if (!_isValidImageUrl(imgUrl.trim()))
+                        return 'URL tidak valid';
+
                       return null;
                     },
                     onChanged: (_) {
@@ -238,11 +253,16 @@ class _AddPostScreenState extends State<AddPostScreen> {
                         ),
                       ),
                     ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
+                    // jika title kosong akan mengubah validator menjadi true dan akan menanggapi dengan tenary di bawah menggunakan simbol || (atau) itu adalah dua kondisi . dimana title itu null , atau kosong
+                    validator: (title) =>
+                        (title == null || title.trim().isEmpty)
+                        ? 'Wajib diisi'
+                        // arti dari null ini menunjukan bahwa teksfield sudah terpenuhi syarat nya 
+                        : null,
                   ),
                   const SizedBox(height: 16),
 
+                  // cara kerja dari dari teks field ini sama seperti title
                   TextFormField(
                     controller: _descriptionController,
                     maxLines: 4,
@@ -282,11 +302,13 @@ class _AddPostScreenState extends State<AddPostScreen> {
                         ),
                       ),
                     ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
+                    // validator 
+                    validator: (deskripsi) =>
+                        (deskripsi == null || deskripsi.trim().isEmpty) ? 'Wajib diisi' : null,
                   ),
                   const SizedBox(height: 24),
 
+                  // tombol untuk menjalakan fungsi menyimpan ke hive
                   ElevatedButton(
                     onPressed: _isSaving ? null : _savePost,
                     style: ElevatedButton.styleFrom(

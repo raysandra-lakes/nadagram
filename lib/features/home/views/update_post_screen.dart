@@ -12,6 +12,7 @@ class EditPostScreen extends StatefulWidget {
   State<EditPostScreen> createState() => _EditPostScreenState();
 }
 
+// mendeklarasikan bahwa widget textfield di isi ke controller
 class _EditPostScreenState extends State<EditPostScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _titleController;
@@ -23,6 +24,8 @@ class _EditPostScreenState extends State<EditPostScreen> {
   bool _imageLoadFailed = false;
 
   @override
+
+  // initstate berfungsi untuk memanggil kembali data yang sudah di isi dalam suatu post
   void initState() {
     super.initState();
     // isi field dengan data yang SUDAH ADA dari post yang mau diedit
@@ -55,7 +58,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
     widget.post.imageUrl = _imageUrlController.text.trim();
     widget.post.type = _selectedType;
 
-    await context.read<PostProvider>().updatePost(widget.post);
+    await context.read<PostProvider>().editPost(widget.post);
 
     if (mounted) Navigator.popUntil(context, (route) => route.isFirst);
   }
